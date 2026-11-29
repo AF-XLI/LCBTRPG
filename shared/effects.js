@@ -56,7 +56,9 @@
     egoResUp: { label: 'E.G.O資源獲得量+', type: 'val', kind: 'buff', icon: 'e.g.o-resource-amp.png' },
     critDmgUp: { label: 'クリティカルダメージ増加', type: 'val', kind: 'buff', icon: 'crit-dmg-up.png' },
     tremorBurst: { label: '振動爆発', type: 'none', kind: 'neutral', icon: 'tremor-burst.png' },
-    amplitudeConversion: { label: '振幅変換', type: 'none', kind: 'neutral', icon: 'amplitude-conversion.png' }
+    chargeBarrier: { label: '充電力場', type: 'val', kind: 'buff', icon: 'charge-barrier.png' },
+    amplitudeConversion: { label: '振幅変換', type: 'none', kind: 'neutral', icon: 'amplitude-conversion.png' },
+    discard: { label: '捨てる', type: 'none', kind: 'neutral', icon: 'discard.png' }
   };
   var VIB_LABEL = { chain: '振動 - 鎖', decay: '振動 - 崩壊' };
   var DEFAULT_STATUS_COLOR = 'rgb(237, 205, 164)';
@@ -257,6 +259,16 @@
         return head(e, new Segs().status('tremorBurst'));
       }
     },
+    discard: {
+      required: [],
+      statuses: function () { return ['discard']; },
+      grants: function () {
+        return [{ discard: true, to: 'self' }];
+      },
+      render: function (e) {
+        return head(e, new Segs().status('discard'));
+      }
+    },
     convert: {
       required: ['vibration'],
       statuses: function () { return ['amplitudeConversion']; },
@@ -266,8 +278,7 @@
       render: function (e) {
         var s = new Segs();
         if (e.target && e.target !== 'target' && e.target !== 'enemy') { s.text(TARGETS[e.target] + 'の振動を'); }
-        else { s.text('振動を'); }
-        return head(e, s.text('「' + (VIB_LABEL[e.vibration] || e.vibration) + '」に').status('amplitudeConversion'));
+        return head(e, s.text((VIB_LABEL[e.vibration] || e.vibration) + 'へ').status('amplitudeConversion'));
       }
     },
     takenBonus: {
