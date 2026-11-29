@@ -967,6 +967,7 @@ html:has(.ex) {
   }
   html:has(.ex) body {
     display: grid;
+    align-content: center;
     place-items: center;
     min-height: 100vh;
     min-height: 100dvh;
