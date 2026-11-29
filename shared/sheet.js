@@ -197,7 +197,7 @@
 
   function statusHtml(id) {
     var info = statusInfo(id);
-    return '<span class="kw" style="--kw: ' + info.color + ';">' + img(info.icon, 'kw-icon') + esc(info.label) + '</span>';
+    return '<span class="kw" data-tip="' + esc(String(id).split('@')[0]) + '" style="--kw: ' + info.color + ';">' + img(info.icon, 'kw-icon') + esc(info.label) + '</span>';
   }
 
   function segsHtml(segs) {
