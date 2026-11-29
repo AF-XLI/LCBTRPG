@@ -62,8 +62,8 @@
     return STATUS_ICON[base] || base + '.png';
   }
 
-  function statusHtml(icon, glyph, color, pw, cnt, inert, title) {
-    return '<span class="st' + (inert ? ' inert' : '') + '" style="--c: ' + color + ';" title="' + esc(title) + '">' +
+  function statusHtml(icon, glyph, color, pw, cnt, inert, key, name) {
+    return '<span class="st' + (inert ? ' inert' : '') + '" style="--c: ' + color + ';" data-tip="' + esc(key) + '" data-tip-name="' + esc(name) + '">' +
       '<span class="st-ic"><b>' + esc(glyph) + '</b><img src="../image/icon/status/' + esc(icon) + '" alt="" onload="this.previousElementSibling.remove()" onerror="this.remove()"></span>' +
       '<span class="st-v">' + esc(pw) + '</span>' +
       '<span class="st-c">' + esc(cnt) + '</span></span>';
@@ -74,7 +74,7 @@
     if (!S) { return out; }
     A(b && b.egos).forEach(function (e, i) {
       if (!e.passive || !L.egoPassiveOn(S, b, i)) { return; }
-      out += '<span class="st ego" style="--c: rgb(240, 200, 90);" title="' + esc('E.G.Oパッシブ「' + (e.passive.name || e.name || '') + '」: ' + (e.passive.text || '')) + '"><span class="st-ic"><b>E.G.O</b><img src="../image/icon/status/e.g.o-passives.png" alt="" onload="this.previousElementSibling.remove()" onerror="this.remove()"></span></span>';
+      out += '<span class="st ego" style="--c: rgb(240, 200, 90);" data-tip="ego" data-tip-name="' + esc('E.G.Oパッシブ「' + (e.passive.name || e.name || '') + '」') + '" data-tip-text="' + esc(e.passive.text || '') + '"><span class="st-ic"><b>E.G.O</b><img src="../image/icon/status/e.g.o-passives.png" alt="" onload="this.previousElementSibling.remove()" onerror="this.remove()"></span></span>';
     });
     return out;
   }
@@ -93,19 +93,16 @@
       var s = st[k];
       var pw;
       var cnt = '';
-      var extra = '';
       if (def.type === 'pc') {
         pw = String(L.num(s.p, 0));
         cnt = String(L.num(s.c, 0));
-        if (sp.base === 'vibration' && s.k && s.k !== 'vibration') { extra = ' ' + s.k; }
       } else {
         pw = String(L.num(s.v, 0));
       }
       var suf = sp.suf ? (L.SINS[sp.suf] ? L.SINS[sp.suf].label : (L.PHYS[sp.suf] || sp.suf)) : '';
       var inert = def.type === 'pc' && L.num(s.p, 0) <= 0 && !def.keepPotency;
       var vk = sp.base === 'vibration' && s.k ? L.VIB_KINDS[s.k] : null;
-      if (vk) { extra = ' - ' + vk.label; }
-      out += statusHtml(vk ? vk.icon : statusIcon(sp.base, sp.suf), vk ? vk.glyph : def.glyph, def.color, pw, cnt, inert, def.label + (suf ? '(' + suf + ')' : '') + extra + ': ' + (vk ? vk.text + '。' : '') + def.text);
+      out += statusHtml(vk ? vk.icon : statusIcon(sp.base, sp.suf), vk ? vk.glyph : def.glyph, def.color, pw, cnt, inert, vk ? s.k : (sp.suf ? sp.base + '@' + sp.suf : sp.base), vk ? '振動 - ' + vk.label : def.label + (suf ? '(' + suf + ')' : ''));
     });
     return out + pendingBadges(b);
   }
@@ -125,8 +122,8 @@
       var suf = sp.suf ? (L.SINS[sp.suf] ? L.SINS[sp.suf].label : (L.PHYS[sp.suf] || sp.suf)) : '';
       var vk = sp.base === 'vibration' && s.k ? L.VIB_KINDS[s.k] : null;
       var amount = def.type === 'pc' ? L.num(s.p, 0) + '/' + L.num(s.c, 0) : String(L.num(s.v, 0));
-      var title = '次ターン付与: ' + def.label + (suf ? '(' + suf + ')' : '') + (vk ? ' - ' + vk.label : '') + ' ' + amount;
-      out += '<span class="st pending" style="--c: ' + def.color + ';" title="' + esc(title) + '"><span class="st-ic"><b>' + esc(vk ? vk.glyph : def.glyph) + '</b>' +
+      var name = '次ターン付与: ' + (vk ? '振動 - ' + vk.label : def.label + (suf ? '(' + suf + ')' : '')) + ' ' + amount;
+      out += '<span class="st pending" style="--c: ' + def.color + ';" data-tip="' + esc(vk ? s.k : (sp.suf ? sp.base + '@' + sp.suf : sp.base)) + '" data-tip-name="' + esc(name) + '"><span class="st-ic"><b>' + esc(vk ? vk.glyph : def.glyph) + '</b>' +
         '<img src="../image/icon/status/' + esc(vk ? vk.icon : statusIcon(sp.base, sp.suf)) + '" alt="" onload="this.previousElementSibling.remove()" onerror="this.remove()"></span>' +
         '<span class="st-v">' + (def.type === 'pc' ? L.num(s.p, 0) : L.num(s.v, 0)) + '</span><span class="st-c">' + (def.type === 'pc' ? L.num(s.c, 0) : '') + '</span></span>';
     });
@@ -773,7 +770,7 @@
       reso = '<span class="p-reso' + (re.kind === 'full' ? ' full' : '') + '" style="--reso: ' + sinColor(re.sin) + ';">' + (re.kind === 'full' ? '完全共鳴' : esc(L.SINS[re.sin].label) + '共鳴') + '</span>';
     }
     var aggro = showPiece && !u.dead ? L.aggroOf(u) : 0;
-    var aggroHtml = aggro > 1 ? '<span class="a-aggro" title="挑発値: 敵に狙われやすくなる"><span class="st-ic"><b>挑</b><img src="../image/icon/status/' + esc(statusIcon('aggro')) + '" alt="" onload="this.previousElementSibling.remove()" onerror="this.remove()"></span><span class="a-aggro-v">' + aggro + '</span></span>' : '';
+    var aggroHtml = aggro > 1 ? '<span class="a-aggro" data-tip="aggro" data-tip-name="挑発値"><span class="st-ic"><b>挑</b><img src="../image/icon/status/' + esc(statusIcon('aggro')) + '" alt="" onload="this.previousElementSibling.remove()" onerror="this.remove()"></span><span class="a-aggro-v">' + aggro + '</span></span>' : '';
     if (showPiece) {
       piece = '<button type="button" class="' + pieceCls + '" data-act="ally-piece" data-id="' + esc(u.id) + '">' + aggroHtml +
         '<span class="p-frame">' + frameImg(sk, kind, kind === 'stagger') + reso + '</span>' +
