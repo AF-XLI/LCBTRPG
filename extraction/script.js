@@ -271,39 +271,11 @@
     return h + '</section>';
   }
 
-  function gmHtml(pid) {
-    var owned = ownedMap();
-    var h = '<section class="ex-gm"><h2 class="ex-gm-title">GM操作(' + esc(data.prisoners[pid].name) + ')</h2>';
-    h += '<div class="ex-gm-row"><span>チケット</span>' +
-      '<button class="ex-btn" type="button" data-act="tk" data-n="-1">-1</button>' +
-      '<button class="ex-btn" type="button" data-act="tk" data-n="1">+1</button>' +
-      '<button class="ex-btn" type="button" data-act="tk" data-n="5">+5</button>' +
-      '<button class="ex-btn" type="button" data-act="tk" data-n="10">+10</button></div>';
-    var list = identitiesOf(pid).filter(function (o) { return !o.initial; });
-    h += '<div class="ex-gm-sub">人格の付与・剥奪</div>';
-    if (!list.length) {
-      h += '<p class="ex-note">付与できる人格がありません。</p>';
-    } else {
-      h += '<ul class="ex-gm-list">';
-      list.forEach(function (o) {
-        var has = owned[o.id] === true;
-        var s = seasonOf(o);
-        h += '<li><span class="ex-gm-name">' + esc(o.name) + '</span>' +
-          '<span class="ex-gm-tag">' + esc(o.season ? (s ? s.name : o.season) + (s && s.released ? '' : '(未公開)') : '恒常') + '</span>' +
-          '<span class="ex-gm-state">' + (has ? '所持' : '未所持') + '</span>' +
-          '<button class="ex-btn" type="button" data-act="own" data-id="' + esc(o.id) + '" data-on="' + (has ? '0' : '1') + '">' + (has ? '剥奪' : '付与') + '</button></li>';
-      });
-      h += '</ul>';
-    }
-    return h + '</section>';
-  }
-
   function render() {
     var pid = state.prisoner;
     var h = '';
     if (state.status) { h += '<p class="ex-status">' + esc(state.status) + '</p>'; }
     h += '<div class="ex-body">' + railHtml(pid) + mainHtml(pid) + '</div>';
-    if (isGm()) { h += gmHtml(pid); }
     app.innerHTML = h;
     centerArt();
   }
@@ -567,13 +539,6 @@
       state.ref.child('pickup').set(id || null).catch(fail);
     } else if (act === 'who' && isGm()) {
       select(el.getAttribute('data-id'));
-    } else if (act === 'tk' && isGm()) {
-      var d = parseInt(el.getAttribute('data-n'), 10) || 0;
-      state.ref.child('tickets').transaction(function (v) {
-        return Math.max(0, (typeof v === 'number' ? v : 0) + d);
-      }).catch(fail);
-    } else if (act === 'own' && isGm()) {
-      state.ref.child('owned/' + el.getAttribute('data-id')).set(el.getAttribute('data-on') === '1' ? true : null).catch(fail);
     }
   }
 
