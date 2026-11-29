@@ -62,7 +62,7 @@
     weakDmg: { label: '弱点攻撃時にダメージ量増加', type: 'val', kind: 'buff', glyph: '弱↑', color: 'rgb(240, 170, 90)', text: '相手が脆弱な属性(物理・罪悪)を攻撃するとき、ダメージが数値%増加' },
     critDmgUp: { label: 'クリティカルダメージ増加', type: 'val', kind: 'buff', glyph: '会↑', color: 'rgb(240, 120, 90)', max: 10, text: 'クリティカル時のダメージが数値×10%増加' },
     egoResUp: { label: 'E.G.O資源獲得量+', type: 'val', kind: 'buff', glyph: '資↑', color: 'rgb(240, 200, 90)', text: 'スキル使用時に獲得するE.G.O資源が数値分増加' },
-    aggro: { label: '挑発値', type: 'val', kind: 'neutral', glyph: '挑', color: 'rgb(240, 150, 40)', max: 9999, min: -1, text: '敵のメインターゲットに選ばれやすくなる(全員の初期値は1。数値分だけ仮想スキルスロットが増える)。ラウンド終了時に失う' },
+    aggro: { label: '挑発値', type: 'val', kind: 'neutral', glyph: '挑', color: 'rgb(240, 150, 40)', max: 9999, min: -0.99, text: '敵のメインターゲットに選ばれやすくなる(全員の初期値は1。数値分だけ仮想スキルスロットが増える)。ラウンド終了時に失う' },
     chargeBarrier: { label: '充電力場', type: 'val', kind: 'buff', glyph: '力', color: 'rgb(90, 200, 230)', text: '付与時に(数値×3)のバリアを得る(W社職員は×5)。このバリアが0になると数値が1減る。ラウンド終了時に数値分の充電回数を得て、この効果とバリアを失う' }
   };
 
@@ -2755,7 +2755,7 @@
     });
   }
 
-  function aggroOf(u) { return Math.max(0, 1 + vOf(u, 'aggro')); }
+  function aggroOf(u) { return Math.max(0.01, 1 + vOf(u, 'aggro')); }
 
   function autoTargetPieces(state, rng) {
     var r = rng || Math.random;
